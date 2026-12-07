@@ -1,0 +1,10 @@
+**/bin/
+**/obj/
+.vs/
+client/node_modules/
+client/dist/
+**/*.db
+**/*.db-*
+outputs/
+work/
+.env

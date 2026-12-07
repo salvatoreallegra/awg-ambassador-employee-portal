@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.11" />
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.11" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.11" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.11" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.11" />
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="6.6.2" />
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.13" />
+  </ItemGroup>
+
+  <Target Name="PublishClient" AfterTargets="ComputeFilesToPublish" Condition="'$(SkipClientBuild)' != 'true'">
+    <PropertyGroup>
+      <ClientDirectory>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '../../client'))</ClientDirectory>
+      <ClientPublishDirectory>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)', 'client-publish'))</ClientPublishDirectory>
+    </PropertyGroup>
+    <ItemGroup>
+      <ClientConfig Include="$(ClientDirectory)package.json;$(ClientDirectory)package-lock.json;$(ClientDirectory)index.html;$(ClientDirectory)tsconfig.json;$(ClientDirectory)vite.config.ts" />
+      <ClientSource Include="$(ClientDirectory)src/**/*" />
+      <ClientPublic Include="$(ClientDirectory)public/**/*" />
+      <PreviousClientSource Include="$(ClientPublishDirectory)src/**/*;$(ClientPublishDirectory)public/**/*" />
+    </ItemGroup>
+    <!-- Keep publish dependencies isolated from a running Vite development server. -->
+    <Delete Files="@(PreviousClientSource)" />
+    <Copy SourceFiles="@(ClientConfig)" DestinationFolder="$(ClientPublishDirectory)" />
+    <Copy SourceFiles="@(ClientSource)" DestinationFiles="@(ClientSource->'$(ClientPublishDirectory)src/%(RecursiveDir)%(Filename)%(Extension)')" />
+    <Copy SourceFiles="@(ClientPublic)" DestinationFiles="@(ClientPublic->'$(ClientPublishDirectory)public/%(RecursiveDir)%(Filename)%(Extension)')" />
+    <Exec WorkingDirectory="$(ClientPublishDirectory)" Command="npm ci" />
+    <Exec WorkingDirectory="$(ClientPublishDirectory)" Command="npm run build" />
+    <ItemGroup>
+      <ClientFile Include="$(ClientPublishDirectory)dist/**/*" />
+      <ResolvedFileToPublish Include="@(ClientFile)">
+        <RelativePath>wwwroot/%(RecursiveDir)%(Filename)%(Extension)</RelativePath>
+        <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+      </ResolvedFileToPublish>
+    </ItemGroup>
+  </Target>
+</Project>
