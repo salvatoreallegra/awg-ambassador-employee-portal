@@ -17,9 +17,16 @@ public class TokenIssuer(string key)
 
     public static TokenValidationParameters Validation(string key) => new()
     {
-        ValidIssuer = Issuer, ValidAudience = Audience, ValidateIssuer = true, ValidateAudience = true,
-        ValidateLifetime = true, ValidateIssuerSigningKey = true, IssuerSigningKey = SigningKey(key),
-        ClockSkew = TimeSpan.FromSeconds(30), NameClaimType = "name", RoleClaimType = "role"
+        ValidIssuer = Issuer,
+        ValidAudience = Audience,
+        ValidateIssuer = true,
+        ValidateAudience = true,
+        ValidateLifetime = true,
+        ValidateIssuerSigningKey = true,
+        IssuerSigningKey = SigningKey(key),
+        ClockSkew = TimeSpan.FromSeconds(30),
+        NameClaimType = "name",
+        RoleClaimType = "role"
     };
 
     private static SymmetricSecurityKey SigningKey(string key) => new(Encoding.UTF8.GetBytes(key));
@@ -61,8 +68,13 @@ public class IdentityController(UserManager<Employee> users, SignInManager<Emplo
     {
         if (input.Role is not (Roles.Employee or Roles.Manager or Roles.Administrator)) return BadRequest("Choose a valid role.");
         await using var transaction = await db.Database.BeginTransactionAsync();
-        var employee = new Employee { UserName = input.Email.Trim(), Email = input.Email.Trim(),
-            DisplayName = input.DisplayName.Trim(), Department = input.Department.Trim() };
+        var employee = new Employee
+        {
+            UserName = input.Email.Trim(),
+            Email = input.Email.Trim(),
+            DisplayName = input.DisplayName.Trim(),
+            Department = input.Department.Trim()
+        };
         var result = await users.CreateAsync(employee, input.Password);
         if (result.Succeeded) result = await users.AddToRoleAsync(employee, input.Role);
         if (!result.Succeeded) return BadRequest(new { message = string.Join(" ", result.Errors.Select(e => e.Description)) });
