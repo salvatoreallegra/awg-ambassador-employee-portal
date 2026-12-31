@@ -85,7 +85,11 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.UseRateLimiter();
 app.MapControllers();
-app.MapGet("/health", async (PortalDb db) => await db.Database.CanConnectAsync() ? Results.Ok() : Results.StatusCode(503));
+app.MapGet("/health", async (PortalDb db) =>
+{
+    bool canConnect = await db.Database.CanConnectAsync();
+    return canConnect ? Results.Ok() : Results.StatusCode(503);
+});
 app.MapFallback("/api/{**path}", () => Results.NotFound());
 app.MapFallbackToFile("index.html");
 if (app.Configuration.GetValue("Database:Initialize", true))

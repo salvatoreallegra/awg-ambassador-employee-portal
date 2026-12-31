@@ -60,8 +60,15 @@ public class WorkflowTests(PortalFactory factory) : IClassFixture<PortalFactory>
         using var other = await Login("employee2");
         using var manager = await Login("manager");
         var employeeId = await EmployeeId(employee, "employee");
-        var notice = new { employeeId, date = Date, category = "Safety", description = "Example report",
-            correctiveAction = "Review procedure", warning = "Written warning" };
+        var notice = new
+        {
+            employeeId,
+            date = Date,
+            category = "Safety",
+            description = "Example report",
+            correctiveAction = "Review procedure",
+            warning = "Written warning"
+        };
         var id = await Create(manager, "incidents", notice);
         Assert.False(Has(await Get(employee, "incidents"), id));
         await Post(manager, $"incidents/{id}/issue");
@@ -222,8 +229,14 @@ public class WorkflowTests(PortalFactory factory) : IClassFixture<PortalFactory>
         Assert.Equal(HttpStatusCode.Forbidden, blockedList.StatusCode);
 
         const string email = "lifecycle@awg.example";
-        var account = new { email, displayName = "Lifecycle Employee", department = "Dispatch",
-            role = "Employee", password = "PortalDemo!2026" };
+        var account = new
+        {
+            email,
+            displayName = "Lifecycle Employee",
+            department = "Dispatch",
+            role = "Employee",
+            password = "PortalDemo!2026"
+        };
         using var created = await admin.PostAsJsonAsync("api/accounts", account);
         created.EnsureSuccessStatusCode();
         var id = (await created.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetString();
